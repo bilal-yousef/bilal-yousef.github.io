@@ -1,0 +1,20 @@
+---
+import { Code } from 'astro:components';
+import theme from '../grammars/theme.json';
+import yara from '../grammars/yara.json';
+import Icon from './Icon.astro';
+import Severity from './Severity.astro';
+import { minutes, type Report } from '../lib/entries.ts';
+const { report } = Astro.props as { report: Report };
+const { data } = report;
+const href = `/reports/${report.id}/`;
+const kinds = { incident: 'Incident report', forensic: 'Forensic report', detection: 'Detection report', project: 'Project report' };
+---
+<article class="card report">
+  <header><h3><a href={href}>{data.title}</a></h3><Severity level={data.severity} /></header>
+  <div class="facts-line"><span class="tlp">TLP:{data.tlp}</span><span>{kinds[data.type]}</span><span>{minutes(report.body)} min read</span></div>
+  {data.timeline.length ? <ol class="moments">{data.timeline.slice(0, 5).map((m) => <li><b>{m.time}</b><span>{m.event}</span></li>)}</ol> : <p>{data.summary}</p>}
+  {data.query && <Code code={data.query.code.trim()} lang={(data.query.language === 'yara' ? yara : data.query.language) as any} theme={theme as any} tabindex="0" role="region" aria-label={`Query from ${data.title}`} />}
+  {data.attack.length > 0 && <div class="chips">{data.attack.slice(0, 6).map((t) => <span>{t.id} {t.name}</span>)}</div>}
+  <a class="more" href={href} aria-label={`Read report: ${data.title}`}>Read report<Icon name="arrow-right" /></a>
+</article>

@@ -1,0 +1,12 @@
+credential: SOC Level 1
+short: SOC 1
+issuer: TryHackMe
+kind: course
+issued: 2026-09-02
+credentialId: THM-APBUBJ8LQF
+nameOnDocument: Bilal Yousef
+scope: Learning path, 65 hours 29 minutes.
+hours: 65
+verify:
+  method: link
+  url: https://tryhackme-certificates.s3-eu-west-1.amazonaws.com/THM-APBUBJ8LQF.pdf

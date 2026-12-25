@@ -1,0 +1,8 @@
+---
+import Article from '../../layouts/Article.astro';
+import { getReports } from '../../lib/entries.ts';
+export async function getStaticPaths() {
+  return (await getReports()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+---
+<Article entry={Astro.props.entry} />

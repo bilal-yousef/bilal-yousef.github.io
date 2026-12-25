@@ -1,0 +1,19 @@
+{
+  "name": "yara",
+  "displayName": "YARA",
+  "scopeName": "source.yara",
+  "aliases": ["yar"],
+  "patterns": [
+    { "name": "comment.line.double-slash.yara", "match": "//.*$" },
+    { "name": "comment.block.yara", "begin": "/\\*", "end": "\\*/" },
+    { "name": "string.quoted.double.yara", "begin": "\"", "end": "\"", "patterns": [{ "name": "constant.character.escape.yara", "match": "\\\\." }] },
+    { "name": "string.regexp.yara", "match": "(?<==\\s)/(?:[^/\\\\\\n]|\\\\.)+/[is]*" },
+    { "name": "constant.numeric.hex.yara", "begin": "(?<==\\s)\\{", "end": "\\}" },
+    { "match": "\\b(rule)\\s+([A-Za-z_]\\w*)", "captures": { "1": { "name": "keyword.control.yara" }, "2": { "name": "entity.name.function.yara" } } },
+    { "name": "keyword.control.yara", "match": "\\b(all|and|any|ascii|at|base64|base64wide|condition|contains|endswith|entrypoint|filesize|for|fullword|global|icontains|import|in|include|matches|meta|nocase|none|not|of|or|private|rule|startswith|strings|them|wide|xor)\\b" },
+    { "name": "constant.language.yara", "match": "\\b(true|false)\\b" },
+    { "name": "support.function.yara", "match": "\\bu?int(8|16|32)(be)?\\b" },
+    { "name": "constant.numeric.yara", "match": "\\b(0x[0-9A-Fa-f]+|\\d+(KB|MB)?)\\b" },
+    { "name": "variable.other.yara", "match": "[$#@!][A-Za-z_]\\w*\\*?|\\$" }
+  ]
+}

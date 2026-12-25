@@ -1,0 +1,12 @@
+credential: Certified CyberDefender, Level 1
+short: CCDL1
+issuer: CyberDefenders
+kind: exam
+issued: 2026-10-15
+expires: 2030-10-15
+credentialId: ca6d06e6a6
+nameOnDocument: Bilal Yousef
+scope: Alert triage, incident investigation, evidence analysis and evidence-based decisions.
+credly: https://www.credly.com/badges/dc6ac7f3-6b0b-4a36-8909-f982cbb36c29/public_url
+verify:
+  method: link

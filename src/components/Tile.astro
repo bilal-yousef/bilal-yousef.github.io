@@ -1,0 +1,13 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { initials, tint } from '../lib/entries.ts';
+import { logo } from '../lib/logos.ts';
+/** The picture beside an entry: the uploaded one, else the platform's logo, else initials. */
+interface Props { id: string; title: string; platform: string; icon?: ImageMetadata }
+const { id, title, platform, icon } = Astro.props;
+const mark = logo(platform);
+---
+<span class:list={['tile', !icon && tint(id)]}>
+  {icon ? <Image src={icon} alt="" width={Math.min(560, icon.width)} quality={78} /> : mark ? <Fragment set:html={mark + mark} /> : <b aria-hidden="true">{initials(title)}</b>}
+</span>

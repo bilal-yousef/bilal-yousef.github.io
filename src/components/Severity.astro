@@ -1,0 +1,7 @@
+---
+import { severities } from '../schemas.ts';
+interface Props { level: (typeof severities)[number] }
+const { level } = Astro.props;
+const lit = severities.indexOf(level) + 1;
+---
+<span class={`severity ${level}`}>{level[0]!.toUpperCase() + level.slice(1)} severity<span class="ticks" aria-hidden="true">{severities.map((_, i) => <i class:list={[i < lit && 'lit']} />)}</span></span>

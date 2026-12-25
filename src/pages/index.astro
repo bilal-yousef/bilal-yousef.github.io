@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import CertCard from '../components/CertCard.astro';
+import Icon from '../components/Icon.astro';
+import ReportCard from '../components/ReportCard.astro';
+import Rows from '../components/Rows.astro';
+import Social from '../components/Social.astro';
+import ViewSwitch from '../components/ViewSwitch.astro';
+import { getCerts, getReports, getWriteups } from '../lib/entries.ts';
+import { site } from '../site.config.ts';
+
+const [certs, writeups, reports] = await Promise.all([getCerts(), getWriteups(), getReports()]);
+// Featured entries first, then the newest.
+const pick = <T extends { data: { featured: boolean } }>(list: T[], n: number) =>
+  [...list].sort((a, b) => Number(b.data.featured) - Number(a.data.featured)).slice(0, n);
+const [first, ...rest] = site.name.split(' ');
+const facts = site.facts.filter((f) => f.value);
+---
+<Base home>
+  <section class="hero" aria-label="Introduction">
+    <canvas role="img" aria-label="Decorative animation. Log events stream into a 24-hour dial, a moving hand finds five linked events, and the dial unrolls into a timeline of the incident."></canvas>
+    <div class="intro">
+      <h1>{first} <br />{rest.join(' ')}</h1>
+      <p class="role"><span class="hidden-text">{site.roles.join(', ')}</span><span aria-hidden="true" data-roles={JSON.stringify(site.roles)}>{site.roles[0]}</span></p>
+      <p class="lead">{site.lead}</p>
+      <div class="actions">
+        <a class="button main" href="#contact">Get in touch</a>
+        {writeups.length > 0
+          ? <a class="button" href="/writeups/">Writeups<Icon name="chevron-right" /></a>
+          : <a class="button" href="#certificates">Certificates<Icon name="chevron-right" /></a>}
+      </div>
+    </div>
+    <button class="square pause" type="button" aria-label="Pause animation" hidden><Icon name="player-pause" class="on" /><Icon name="player-play" class="off" /></button>
+  </section>
+
+  <section class="section" id="about">
+    <div class="head"><div><h2><span class="bar">About me</span></h2><p>The short version.</p></div></div>
+    <div class="about">
+      <div>{site.about.map((p) => <p>{p}</p>)}</div>
+      {facts.length > 0 && <dl class="card facts">{facts.map((f) => <div><Icon name={f.icon} /><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="head"><div><h2><span class="bar">What I do</span></h2><p>From the first alert to the rule that catches the next one.</p></div></div>
+    <div class="focus">
+      {site.focus.map((f) => (
+        <article class="card">
+          <canvas data-loop={f.loop} role="img" aria-label={f.alt}></canvas>
+          <div><h3>{f.title}</h3><p>{f.text}</p><div class="chips">{f.chips.map((c) => <span>{c}</span>)}</div></div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  {writeups.length > 0 && (
+    <section class="section" id="writeups">
+      <div class="head"><div><h2><span class="bar">Writeups</span></h2><p>What I found, and how I found it.</p></div><ViewSwitch /></div>
+      <Rows items={pick(writeups, 6)} />
+      {writeups.length > 6 && <a class="more" href="/writeups/">All {writeups.length} writeups<Icon name="arrow-right" /></a>}
+    </section>
+  )}
+
+  {reports.length > 0 && (
+    <section class="section" id="reports">
+      <div class="head"><div><h2><span class="bar">Reports</span></h2><p>Incidents and evidence, written up in full.</p></div></div>
+      {pick(reports, 2).map((report) => <ReportCard report={report} />)}
+      {reports.length > 2 && <a class="more" href="/reports/">All {reports.length} reports<Icon name="arrow-right" /></a>}
+    </section>
+  )}
+
+  <section class="section" id="certificates">
+    <div class="head"><div><h2><span class="bar">Certificates</span></h2><p>Credly opens the badge, the shield opens the issuer's own check.</p></div></div>
+    <div class="certs">{certs.map((cert) => <CertCard cert={cert} />)}</div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="head"><div><h2><span class="bar">Get in touch</span></h2><p>A question, or a role to talk about.</p></div></div>
+    <div class="contact">
+      <div>
+        {site.email && <p>The form opens your own mail app with the message filled in, so nothing passes through a third party. You can also write to <a href={`mailto:${site.email}`}>{site.email}</a>.</p>}
+        <Social />
+      </div>
+      {site.email && (
+        <form class="card form" data-mail={site.email}>
+          <label>Subject<input name="subject" required placeholder="What is this about?" autocomplete="off" /></label>
+          <label>Message<textarea name="message" required></textarea></label>
+          <button class="button main">Write email</button>
+          <span class="meta" role="status"></span>
+        </form>
+      )}
+    </div>
+  </section>
+  <script>import '../scripts/home.js';</script>
+</Base>

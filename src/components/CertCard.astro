@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { day, month, tint, type Cert } from '../lib/entries.ts';
+import { logo } from '../lib/logos.ts';
+interface Props { cert: Cert; full?: boolean }
+const { cert, full = false } = Astro.props;
+const c = cert.data;
+const when = full ? day : month;
+const mark = logo(c.issuer);
+const verify = c.verify.method !== 'none' && c.verify.url;
+---
+<article class="card cert" id={full ? cert.id : undefined}>
+  <div class:list={['badge', !c.icon && tint(cert.id)]}>
+    {c.icon ? <Image src={c.icon} alt={`${c.short} badge`} height={Math.min(300, c.icon.height)} quality={82} /> : <><Fragment set:html={mark} /><span aria-hidden="true">{c.short}</span></>}
+  </div>
+  <div class="words">
+    <h3>{c.credential}</h3>
+    <p>{c.issuer}</p>
+    {full && <p>{c.scope}</p>}
+    {full && c.nameOnDocument !== 'Bilal Yousef' && <p>Issued in the name {c.nameOnDocument}.</p>}
+    <p class="meta">{when(c.issued)}{c.expires && ` to ${when(c.expires)}`}{!c.expires && c.hours && `, ${c.hours} hours`}</p>
+    {c.credentialId && (full
+      ? <button type="button" class="copy mono" data-copy={c.credentialId} aria-label={`Copy number ${c.credentialId}`}>{c.credentialId}<Icon name="copy" /></button>
+      : <span class="meta mono">{c.credentialId}</span>)}
+  </div>
+  <div class="buttons">
+    {c.credly && <a class="square credly" href={c.credly} target="_blank" rel="noopener noreferrer" title="View on Credly" aria-label={`View on Credly: ${c.credential}`}><Fragment set:html={logo('credly')} /></a>}
+    {verify && <a class="square" href={verify} target="_blank" rel="noopener noreferrer" title="Verify with issuer" aria-label={`Verify with issuer: ${c.credential}`}><Icon name="shield-check" /></a>}
+    {!c.credly && !verify && <span class="meta">Shown on request</span>}
+  </div>
+</article>

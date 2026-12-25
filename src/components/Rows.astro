@@ -1,0 +1,15 @@
+---
+import Row from './Row.astro';
+import { minutes, type Report, type Writeup } from '../lib/entries.ts';
+interface Props { items: (Writeup | Report)[]; level?: 'h2' | 'h3' }
+const { items, level } = Astro.props;
+---
+<div data-list>
+  {items.map((e) => (
+    <Row
+      href={`/${e.collection}/${e.id}/`} id={e.id} title={e.data.title} summary={e.data.summary}
+      label={e.collection === 'writeups' ? e.data.category : `${e.data.id}, ${e.data.severity}`}
+      platform={e.data.source.platform} minutes={minutes(e.body)} icon={e.data.icon} level={level}
+    />
+  ))}
+</div>

@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+import { logo } from '../lib/logos.ts';
+import { site } from '../site.config.ts';
+const { links, discordUsername } = site;
+---
+<div class="social">
+  {links.github && <a class="square" href={links.github} rel="me noopener" target="_blank" aria-label="GitHub" title="GitHub"><Icon name="brand-github" /></a>}
+  {links.linkedin && <a class="square" href={links.linkedin} rel="me noopener" target="_blank" aria-label="LinkedIn" title="LinkedIn"><Icon name="brand-linkedin" /></a>}
+  {links.discord && <a class="square" href={links.discord} rel="noopener noreferrer" target="_blank" aria-label="Message me on Discord" title="Message me on Discord"><Icon name="brand-discord" /></a>}
+  {links.credly && <a class="square credly" href={links.credly} rel="noopener noreferrer" target="_blank" aria-label="Credly badge" title="Credly badge"><Fragment set:html={logo('credly')} /></a>}
+  {discordUsername && <button type="button" class="copy" data-copy={discordUsername} aria-label={`Copy Discord username ${discordUsername}`}>{discordUsername}<Icon name="copy" /></button>}
+</div>

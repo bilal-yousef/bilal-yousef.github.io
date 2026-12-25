@@ -1,0 +1,12 @@
+---
+import Tile from './Tile.astro';
+import type { ImageMetadata } from 'astro';
+interface Props { href: string; id: string; title: string; summary: string; label: string; platform: string; minutes: number; icon?: ImageMetadata; level?: 'h2' | 'h3' }
+const { href, id, title, summary, label, platform, minutes, icon, level: Heading = 'h3' } = Astro.props;
+---
+<a class="row" href={href}>
+  <Tile id={id} title={title} platform={platform} icon={icon} />
+  <div class="words"><Heading class="row-title">{title}</Heading><p>{summary}</p></div>
+  <span class="meta"><b>{label}</b>{platform}</span>
+  <span class="meta">{minutes} min read</span>
+</a>

@@ -1,0 +1,59 @@
+---
+import { render } from 'astro:content';
+import Base from './Base.astro';
+import Severity from '../components/Severity.astro';
+import Tile from '../components/Tile.astro';
+import { day, minutes, type Report, type Writeup } from '../lib/entries.ts';
+const { entry } = Astro.props as { entry: Report | Writeup };
+const { data } = entry;
+const report = entry.collection === 'reports' ? entry.data : undefined;
+const { Content, headings } = await render(entry);
+const toc = [
+  ...headings.filter((h) => h.depth === 2 || h.depth === 3),
+  ...(report?.timeline.length ? [{ depth: 2, slug: 'timeline', text: 'Timeline' }] : []),
+  ...(data.attack.length ? [{ depth: 2, slug: 'techniques', text: 'Techniques' }] : []),
+  ...(report?.artifacts.length ? [{ depth: 2, slug: 'artifacts', text: 'Artifacts' }] : []),
+];
+const { credit, source } = data;
+const by = credit.kind === 'solo' ? 'Solo work' : `Team${credit.size ? ` of ${credit.size}` : ''}, ${credit.role}${credit.names.length ? `. With ${credit.names.join(', ')}` : ''}`;
+const status = { retired: 'retired lab', public: 'public material', 'own-lab': 'own lab', coursework: 'coursework' }[source.status];
+const section = report ? 'Reports' : 'Writeups';
+---
+<Base title={data.title} description={data.summary} type="article" published={data.published} updated={data.updated}>
+  <header class="page-head">
+    <p class="crumbs"><a href="/">Home</a> / <a href={`/${entry.collection}/`}>{section}</a>{report && ` / ${report.id}`}</p>
+    <div class="cover">
+      {data.icon && <Tile id={entry.id} title={data.title} platform={source.platform} icon={data.icon} />}
+      <div>
+        <h1>{data.title}</h1>
+        <div class="facts-line">
+          {report ? <><span class="tlp">TLP:{report.tlp}</span><Severity level={report.severity} /></> : <span>{(data as Writeup['data']).category}</span>}
+          <time datetime={data.published.toISOString().slice(0, 10)}>{day(data.published)}</time>
+          {data.updated && <span>Updated {day(data.updated)}</span>}
+          <span>{minutes(entry.body)} min read</span>
+          <span>{source.url ? <a href={source.url} rel="noopener noreferrer" target="_blank">{source.platform}</a> : source.platform}, {status}</span>
+          <span>{by}</span>
+        </div>
+        {report && <p class="meta">Why this rating: {report.severityBasis}</p>}
+        {data.tools.length > 0 && <div class="chips" style="padding-top:12px">{data.tools.map((t) => <span>{t}</span>)}</div>}
+      </div>
+    </div>
+  </header>
+  <div class="article">
+    <div>
+      {toc.length > 1 && <details class="card toc-phone"><summary>On this page</summary><ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></details>}
+      {report && <section class="card summary"><h2>Executive summary</h2><p>{data.summary}</p>{report.pdf && <a class="button" href={report.pdf}>View PDF</a>}</section>}
+      <div class="prose"><Content /></div>
+      <div class="evidence">
+        {report && report.timeline.length > 0 && <section><h2 id="timeline">Timeline</h2><ol class="moments">{report.timeline.map((m) => <li><b>{m.time}</b><span>{m.event}</span></li>)}</ol></section>}
+        {data.attack.length > 0 && <section><h2 id="techniques">Techniques</h2><div class="scroll" tabindex="0" role="region" aria-label="ATT&CK techniques"><table><thead><tr><th>ATT&CK</th><th>Technique</th><th>Evidence</th></tr></thead><tbody>
+          {data.attack.map((t) => <tr><td><a href={`https://attack.mitre.org/techniques/${t.id.replace('.', '/')}/`} rel="noopener noreferrer" target="_blank">{t.id}</a></td><td>{t.name}</td><td>{t.evidence ?? 'Described in the text'}</td></tr>)}
+        </tbody></table></div></section>}
+        {report && report.artifacts.length > 0 && <section><h2 id="artifacts">Artifacts</h2><div class="scroll" tabindex="0" role="region" aria-label="Artifacts"><table><thead><tr><th>Type</th><th>Value</th><th>Note</th></tr></thead><tbody>
+          {report.artifacts.map((a) => <tr><td>{a.kind}</td><td class="mono">{a.value}</td><td>{a.note}</td></tr>)}
+        </tbody></table></div></section>}
+      </div>
+    </div>
+    {toc.length > 1 && <aside class="toc"><nav aria-label="On this page"><p>On this page</p><ol>{toc.map((h) => <li class:list={[h.depth === 3 && 'sub']}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></nav></aside>}
+  </div>
+</Base>

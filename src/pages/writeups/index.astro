@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import Empty from '../../components/Empty.astro';
+import Rows from '../../components/Rows.astro';
+import ViewSwitch from '../../components/ViewSwitch.astro';
+import { getWriteups } from '../../lib/entries.ts';
+const items = await getWriteups();
+---
+<Base title="Writeups" description="Lab investigations and detection notes, newest first.">
+  <header class="page-head"><div class="head" style="padding:0"><div><h1>Writeups</h1><p>Lab investigations and detection notes, newest first.</p></div>{items.length > 0 && <ViewSwitch />}</div></header>
+  <div class="page-body">
+    {items.length > 0 ? <Rows items={items} level="h2" /> : <Empty title="No writeups yet">The labs I have worked on are still active. Their writeups go up here once they retire.</Empty>}
+  </div>
+</Base>

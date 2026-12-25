@@ -1,0 +1,13 @@
+{
+  "name": "bilal-night",
+  "type": "dark",
+  "colors": { "editor.background": "#0D0A13", "editor.foreground": "#F5F3F9" },
+  "tokenColors": [
+    { "settings": { "foreground": "#F5F3F9", "background": "#0D0A13" } },
+    { "scope": ["comment", "punctuation.definition.comment"], "settings": { "foreground": "#8E889B" } },
+    { "scope": ["string", "string.quoted", "constant.numeric", "constant.language", "constant.character", "string.regexp"], "settings": { "foreground": "#E2B45F" } },
+    { "scope": ["keyword", "storage", "entity.name.function", "support.function", "entity.name.tag", "variable.language"], "settings": { "foreground": "#AE86FF" } },
+    { "scope": ["variable", "entity.name.type", "support.type", "entity.other.attribute-name"], "settings": { "foreground": "#D2BBFF" } },
+    { "scope": ["keyword.operator", "punctuation"], "settings": { "foreground": "#B6B1C0" } }
+  ]
+}

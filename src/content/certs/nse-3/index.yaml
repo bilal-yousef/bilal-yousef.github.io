@@ -1,0 +1,12 @@
+credential: NSE 3 Certified in Cybersecurity
+short: NSE 3
+issuer: Fortinet
+kind: exam
+issued: 2026-09-13
+expires: 2028-09-13
+credentialId: 5836757666BY
+nameOnDocument: Bilal Yousef
+scope: Fortinet Training Institute certification, level 3.
+verify:
+  method: number
+  url: https://training.fortinet.com/admin/tool/certificate/index.php

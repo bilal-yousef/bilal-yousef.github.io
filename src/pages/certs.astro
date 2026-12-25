@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import CertCard from '../components/CertCard.astro';
+import { getCerts } from '../lib/entries.ts';
+const certs = await getCerts();
+---
+<Base title="Certificates" description="Certifications and courses held by Bilal Yousef, each with its number and a way to check it.">
+  <header class="page-head"><h1>Certificates</h1><p>Credly opens the badge, the shield opens the issuer's own check. For Fortinet, copy the number and paste it there.</p></header>
+  <div class="page-body"><h2 class="hidden-text">All certificates</h2><div class="certs">{certs.map((cert) => <CertCard cert={cert} full />)}</div></div>
+</Base>

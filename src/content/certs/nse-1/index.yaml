@@ -1,0 +1,12 @@
+credential: NSE 1 Certified in Cybersecurity
+short: NSE 1
+issuer: Fortinet
+kind: exam
+issued: 2026-08-11
+expires: 2028-08-12
+credentialId: 4552933688BY
+nameOnDocument: Bilal Yousef
+scope: Fortinet Training Institute certification, level 1.
+verify:
+  method: number
+  url: https://training.fortinet.com/admin/tool/certificate/index.php
