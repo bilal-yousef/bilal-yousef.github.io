@@ -1,8 +1,66 @@
 ---
-import Article from '../../layouts/Article.astro';
-import { getWriteups } from '../../lib/entries.ts';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import { story } from '../../lib/markdown.mjs';
+import { day, getWriteups, minutes } from '../../lib/entries.ts';
+import Body from '../../components/Body.astro';
+
 export async function getStaticPaths() {
   return (await getWriteups()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content, headings } = await render(entry);
+// The same split the body goes through, here only to know the events before the page is drawn.
+const { events } = story(headings.filter((h) => h.depth === 2).map((h) => `<h2 id="${h.slug}">${h.text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</h2>`).join(''));
+const contents = headings.filter((h) => h.depth === 2);
 ---
-<Article entry={Astro.props.entry} />
+<Base page="writeup" title={data.title} description={data.summary} published={data.published} updated={data.updated}>
+  <Cover entry={entry} wide />
+  <div class="lead">
+    <a href="/#writeups">Back to writeups</a>
+    <h1>{data.title}</h1>
+    <p>{data.summary}</p>
+    <ul class="meta">
+      <li><b>{data.platform}</b></li>
+      {data.kind === 'report' && <li>Report</li>}
+      <li><time datetime={data.published.toISOString().slice(0, 10)}>{day(data.published)}</time></li>
+      {data.updated && <li>Updated {day(data.updated)}</li>}
+      <li>{minutes(entry.body)} min read</li>
+      {data.team.length > 0 && <li>With {data.team.join(', ')}</li>}
+    </ul>
+  </div>
+  <div class="case">
+    {events.length > 0 ? (
+      <aside class="rail times" aria-label="Attack timeline">
+        <div class="now" aria-hidden="true"><div class="clock">{events[0]!.clock}</div><div class="what">{events[0]!.label}</div></div>
+        <div class="line"><span class="run"></span><span class="dot"></span>
+          <ol>{events.map((e) => <li><a href={`#${e.id}`}><time>{e.date && `${e.date} `}{e.clock}</time><span set:html={e.label} /></a>{e.gap && <small>{e.gap}</small>}</li>)}</ol>
+        </div>
+        <span class="bar2"></span>
+      </aside>
+    ) : (
+      <aside class="rail">{contents.length > 1 && <nav aria-label="On this page"><ol class="toc">{contents.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></nav>}</aside>
+    )}
+    <article class="text">
+      <Body><Content /></Body>
+      {data.attack.length > 0 && (
+        <section id="techniques"><h2>Techniques</h2><ul class="attack">
+          {data.attack.map((t) => <li><a href={`https://attack.mitre.org/techniques/${t.id.replace('.', '/')}/`} target="_blank" rel="noopener noreferrer">{t.id}</a>{t.name}</li>)}
+        </ul></section>
+      )}
+    </article>
+  </div>
+  <dialog id="zoom" slot="after" aria-label="Screenshot">
+    <div class="zbar">
+      <p aria-live="polite"></p>
+      <button type="button" class="zin">Zoom in</button>
+      <button type="button" class="zprev" aria-label="Previous screenshot"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 3L5 9l6 6" /></svg></button>
+      <button type="button" class="znext" aria-label="Next screenshot"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3l6 6-6 6" /></svg></button>
+      <button type="button" class="zclose">Close</button>
+    </div>
+    <div class="pan" tabindex="0" role="group" aria-label="Enlarged screenshot"><img alt="" /></div>
+  </dialog>
+  <script>import '../../scripts/writeup.js';</script>
+</Base>

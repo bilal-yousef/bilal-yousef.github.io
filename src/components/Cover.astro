@@ -1,0 +1,10 @@
+---
+import { Image } from 'astro:assets';
+import { seed, type Writeup } from '../lib/entries.ts';
+interface Props { entry: Writeup; wide?: boolean }
+const { entry, wide = false } = Astro.props;
+const { picture } = entry.data;
+---
+{picture
+  ? <Image class:list={[wide && 'cover']} src={picture} alt="" width={Math.min(wide ? 1920 : 800, picture.width)} quality={80} loading={wide ? 'eager' : 'lazy'} />
+  : <canvas class:list={[wide && 'cover']} data-seed={seed(entry.id)} aria-hidden="true" />}

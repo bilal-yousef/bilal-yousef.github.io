@@ -1,41 +1,61 @@
 # bilal-yousef.github.io
 
-Portfolio of Bilal Yousef: certificates, writeups and forensic reports. Built with Astro, published by GitHub Actions on every push to `main`.
+Personal site of Bilal Yousef: certificates, technical writeups and forensic reports. Built with [Astro](https://astro.build), published by GitHub Actions. No trackers, no third-party scripts, no cookies.
 
-## Add a writeup or report
+## Write something
 
+Start the workspace with the desktop shortcut, or:
+
+```sh
+npm run workspace
 ```
-npm run new writeup my-lab-name
-npm run new report my-case-name
-```
 
-This makes a folder in `src/content/`. Then:
+It opens on this computer only, at `http://localhost:4330`. Notes are kept outside this public project, in `Documents/Writeup drafts`. Nothing leaves the computer until **Publish** is pressed, and Publish stays locked while the lab is active, private data is found, or a picture has no caption.
 
-1. Write in `index.md`.
-2. Put a picture called `icon.png` (or `.jpg`, `.webp`, `.svg`) in the same folder. It becomes the entry's icon, in its own colours. Without one, a purple tile with the platform's logo is used.
-3. Set `sanitized: true` once names, student numbers, paths and keys are gone, and `draft: false` to publish.
-4. Commit and push. The lists, search, RSS and home page update by themselves.
+### In Obsidian
 
-Only retired or public labs may be published. The build refuses an entry marked as anything else.
+`Documents/Writeup drafts` is an Obsidian vault: choose "Open folder as vault" once. Notes, pictures and renames show in the workspace at once, and the other way round.
 
-## Add a certificate
+- The name of the note is the title, and the first paragraph is the summary.
+- `Templates` has a writeup, a report, smaller pieces and a cheat sheet. Alt+T inserts one.
+- The properties `type`, `platform`, `status`, `team`, `techniques` and `cover` are the details on the right side of the workspace. Other properties and tags never go online.
 
-Copy a folder in `src/content/certs/`, edit `index.yaml` and replace `icon.png`. Add a line `credly: https://www.credly.com/badges/...` to show the Credly button.
+### What to write
 
-## Change your details
+The buttons and the `/` menu in the workspace write all of this.
 
-`src/site.config.ts` holds the text, email and links. Empty values stay hidden: fill in `linkedin`, `discordUsername`, or the Degree, Location and Languages facts to show them. The incidents in the opening animation are in `src/data/scenarios.ts`.
-
-## Commands
-
-| Command | What it does |
+| To get | Write |
 |---|---|
-| `npm install` | Set up after cloning |
-| `npm run dev` | Work on the site at http://localhost:4321 |
-| `npm run verify` | Run every check (needs Chrome) |
+| An event on the timeline | `## 10:25:41 What happened`, or `## 2026-03-01 10:25 What happened` for cases that run over days |
+| Evidence | A code block: ` ```text title="Security, event 4688" ` |
+| Code in its colours | The language after the backticks: `powershell`, `python`, `kusto`, `splunk-spl`, `sigma`, `yara`, `suricata` and about 250 more |
+| Lit words or lines in it | `mark="powershell.exe"` or `{2}` or `{2-4}` after the language |
+| A screenshot | `![[shot.png\|What it shows]]` on a line of its own |
+| A private remark, never online | `%% text %%` |
+| A box | `> [!warning] Title`, and `> [!tip]- Title` for one that folds |
+| Lit words, tasks, notes | `==words==`, `- [x] done`, `fact[^1]` with `[^1]: source` |
+| A link to another writeup | `[[Its name]]`. It is a link when that one is online, and plain words when it is not |
 
-The build stops if it finds private keys, API keys, nine-digit student numbers, Windows user paths, unknown email addresses, or author and location details hidden in pictures and PDFs.
+Formulas, Mermaid drawings and embedded notes are not shown on the site. The checklist says so for anything embedded that is not a picture.
 
-## Credits
+## Change something else
+
+| What | Where |
+|---|---|
+| Name, texts, links, CV | `src/site.config.ts`, `public/Bilal-Yousef-CV.pdf` |
+| A certificate | A new folder in `src/content/certs/` with `index.yaml` and a picture called `icon` |
+| Competition results | `src/content/competitions.json`: `{ "event": "", "result": "", "team": "", "when": "2026-10" }`. The section appears with the first one |
+| Sealed cases | The workspace does this. `src/content/sealed.json` holds only a random number and the platform, never the name of an active lab |
+
+## Check and publish
+
+```sh
+npm run dev      # look at it: http://localhost:4321
+npm run verify   # every check: private data, rules, types, both builds, real browser tests
+```
+
+Every push to `main` runs the safety check, the rules and the build on GitHub first. If anything fails, the site stays as it was.
+
+The safety check covers the whole repository, because all of it is public. It stops private keys, API keys, Windows SIDs, student numbers, user folders, email addresses that are not on the allowed list, and author, camera or location details hidden in pictures and PDFs.
 
 Fonts: Archivo and JetBrains Mono (SIL Open Font License). Interface icons: Tabler Icons (MIT). Logos: Simple Icons (CC0); trademarks belong to their owners.

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing workspace</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/app.css">
+<link rel="modulepreload" href="/editor.js">
+<script type="module" src="/app.js" data-key="{{key}}" data-nonce="{{nonce}}"></script>
+</head>
+<body class="empty">
+<aside class="left" aria-label="Notes">
+  <div class="mark"><img src="/icon.webp" alt="" width="42" height="42"><span>Bilal Yousef</span></div>
+  <button class="btn" id="new">New writeup</button>
+  <h2>Drafts, only on this computer</h2><div id="drafts"></div>
+  <h2>On the site</h2><div id="online"></div>
+  <div class="backup"><h2>Backup copy</h2><p id="copied" role="status"></p><button class="btn" id="folder">Choose folder</button><button class="btn" id="history" hidden>Get a draft back</button></div>
+</aside>
+<main>
+  <div class="none"><h1>Nothing written yet</h1><button class="btn go" id="first">New writeup</button></div>
+  <div class="bar"><span id="saved" role="status"></span><button class="btn" id="obsidian">Open in Obsidian</button><button class="btn" id="look">Preview page</button><button class="btn" id="seal"></button><button class="btn go" id="publish">Publish</button></div>
+  <div class="toast" role="status" hidden><p></p><a class="btn" target="_blank" rel="noopener">Open</a><button class="btn">Close</button></div>
+  <div class="tools" role="toolbar" aria-label="Writing tools"></div>
+  <div class="split">
+    <div class="write">
+      <input id="title" aria-label="Title" placeholder="Title" maxlength="120" autocomplete="off" spellcheck="true">
+      <div id="text"></div>
+      <div class="strip" role="toolbar" aria-label="Tools for this place in the text"></div>
+    </div>
+    <iframe id="pane" title="Live preview" src="/pane.html"></iframe>
+  </div>
+</main>
+<aside class="right" aria-label="Details">
+  <label>Type<select id="kind"><option value="writeup">Writeup</option><option value="report">Report</option></select></label>
+  <label>Platform<input id="platform" list="platforms" maxlength="40" autocomplete="off"></label>
+  <datalist id="platforms"><option>Hack The Box</option><option>Blue Team Labs Online</option><option>CyberDefenders</option><option>TryHackMe</option><option>LetsDefend</option><option>Own lab</option></datalist>
+  <label>Lab status<select id="status"><option value="active">Active</option><option value="retired">Retired</option><option value="public">Public material</option><option value="own-lab">Own lab</option><option value="coursework">Coursework</option></select></label>
+  <label>Teammates<input id="team" autocomplete="off" placeholder="Names, with commas between"></label>
+  <label>Techniques, one per line<textarea id="techniques" rows="3" spellcheck="false" placeholder="T1059.001 PowerShell"></textarea></label>
+  <div class="cover"><h2>Cover picture</h2><img id="cover" alt="The cover picture of this note" hidden><p id="print">Automatic fingerprint</p><button class="btn" id="choose">Choose picture</button><button class="btn" id="uncover" hidden>Remove</button></div>
+  <h2>Before publishing</h2><ul id="checks"></ul>
+  <div class="last"><button class="btn" id="unpublish" hidden>Take off the site</button><button class="btn" id="delete">Delete draft</button></div>
+</aside>
+<dialog id="ask" aria-labelledby="ask-title"><form method="dialog"><h2 id="ask-title"></h2><p></p><label class="tick" hidden><input type="checkbox"><span></span></label><label class="line" hidden><span></span><input autocomplete="off"></label><div class="row"><button class="btn go" value="yes"></button><button class="btn" id="browse" type="button" hidden>Browse</button><button class="btn" value="no">Cancel</button></div></form></dialog>
+<dialog id="back" aria-labelledby="back-title"><form method="dialog"><h2 id="back-title">Get a draft back</h2><div class="pair"><label>Draft<select id="which"></select></label><label>Version<select id="when"></select></label></div><pre tabindex="0" aria-label="Text of that version"></pre><div class="row"><button class="btn go" value="yes">Bring this version back</button><button class="btn" value="no">Cancel</button></div></form></dialog>
+<dialog id="setup" aria-labelledby="setup-title"><form method="dialog"><h2 id="setup-title">Write in Obsidian</h2><ol><li id="get">Get Obsidian from <a href="https://obsidian.md/download" target="_blank" rel="noopener">obsidian.md</a> and install it.</li><li>In Obsidian choose "Open folder as vault" and pick this folder:<code id="vault" tabindex="0"></code></li></ol><p>What you write there shows here, and the other way round.</p><div class="row"><button class="btn go" id="copy" type="button">Copy the folder</button><button class="btn" value="no">Close</button></div></form></dialog>
+<input type="file" id="pick" accept="image/*" hidden>
+</body>
+</html>

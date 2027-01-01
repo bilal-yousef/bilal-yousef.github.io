@@ -1,29 +1,19 @@
-import { getImage } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
-import { getCerts, getReports, getWriteups, initials } from '../lib/entries.ts';
+import { getCerts, getCompetitions, getWriteups } from '../lib/entries.ts';
+import { site } from '../site.config.ts';
 
-const small = async (icon?: ImageMetadata) => icon && (await getImage({ src: icon, height: Math.min(90, icon.height), quality: 75 })).src;
-const words = (...parts: unknown[]) => parts.flat().filter(Boolean).join(' ').toLowerCase();
+const entry = (title: string, kind: string, url: string, ...more: string[]) => ({ title, kind, url, words: [title, kind, ...more].join(' ').toLowerCase() });
 
 export async function GET() {
-  const [writeups, reports, certs] = await Promise.all([getWriteups(), getReports(), getCerts()]);
-  const list = await Promise.all([
-    ...[...writeups, ...reports].map(async (e) => ({
-      title: e.data.title,
-      kind: e.collection === 'reports' ? 'Report' : 'Writeup',
-      url: `/${e.collection}/${e.id}/`,
-      icon: await small(e.data.icon),
-      short: initials(e.data.title),
-      text: words(
-        e.data.title, e.data.summary, e.data.tools, e.data.tags, e.data.source.platform,
-        e.data.attack.map((t) => [t.id, t.name]).flat(),
-        e.collection === 'reports' ? [e.data.id, e.data.type, e.data.severity] : e.data.category,
-      ),
-    })),
-    ...certs.map(async ({ id, data: c }) => ({
-      title: c.credential, kind: 'Certificate', url: `/certs/#${id}`, icon: await small(c.icon), short: initials(c.credential),
-      text: words(c.credential, c.short, c.issuer, c.credentialId, c.scope, 'certificate'),
-    })),
-  ]);
+  const [writeups, certs, competitions] = [await getWriteups(), await getCerts(), getCompetitions()];
+  const list = [
+    ...writeups.map(({ id, data: d }) => entry(d.title, d.platform, `/writeups/${id}/`, d.summary, d.kind, ...d.attack.flatMap((t) => [t.id, t.name]))),
+    ...competitions.map((c) => entry(c.event, 'Competition', '/#competitions', c.team, c.result)),
+    ...certs.map(({ id, data: c }) => entry(c.credential, 'Certificate', `/certs/#${id}`, c.short, c.issuer, c.credentialId ?? '')),
+    entry('Writeups', 'Section', '/#writeups'),
+    ...(competitions.length ? [entry('Competitions', 'Section', '/#competitions')] : []),
+    entry('Certificates', 'Section', '/#certificates'),
+    entry('About', 'Section', '/#about'),
+    entry('CV', 'PDF', site.cv),
+  ];
   return new Response(JSON.stringify(list), { headers: { 'Content-Type': 'application/json' } });
 }

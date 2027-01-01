@@ -15,14 +15,14 @@ const run = (name, command, env = {}) =>
     });
   });
 
-const results = await Promise.all([
-  run('safety check', 'npm run -s check:content'),
-  run('rule tests', 'npm run -s test:rules'),
-  run('build and site check', 'npm run -s build && npm run -s check:dist'),
-  run('build with test entries', 'node tests/make-fixtures.mjs && npm run -s build && node scripts/check-dist.mjs .fixtures/dist', { FIXTURES: '1' }),
-]);
-// The type check writes to .astro like the builds do, so it waits for them. It is independent of the browser tests.
-results.push(...(results[2] && results[3]
-  ? await Promise.all([run('type check', 'npm run -s check'), run('browser tests', 'npx playwright test')])
-  : [await run('type check', 'npm run -s check')]));
+const entries = { CONTENT: './.fixtures/content' };
+// The builds and the type check all write to .astro, so they take turns. Everything else runs beside them.
+const inTurn = async () => {
+  const real = await run('build and site check', 'npm run -s build && npm run -s check:dist');
+  const full = await run('build with test entries', 'node tests/make-fixtures.mjs && npm run -s build && node scripts/check-dist.mjs .fixtures/dist --test-entries', entries);
+  const rest = [run('type check', 'npm run -s check')];
+  if (real && full) rest.push(run('browser tests', 'npx playwright test'));
+  return [real, full, ...(await Promise.all(rest))];
+};
+const results = (await Promise.all([run('safety check', 'npm run -s check:content'), run('rule tests', 'npm run -s test:rules'), inTurn()])).flat();
 process.exit(results.every(Boolean) ? 0 : 1);

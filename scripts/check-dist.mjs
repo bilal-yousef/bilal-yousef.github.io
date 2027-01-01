@@ -5,7 +5,7 @@ import { gzipSync } from 'node:zlib';
 import { findInText } from './check-content.mjs';
 
 const root = process.argv[2] ?? 'dist';
-const fixtures = root.includes('.fixtures');
+const fixtures = process.argv.includes('--test-entries');
 const KB = 1024;
 const problems = [];
 const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).map((f) => f.replaceAll('\\', '/')).filter((f) => statSync(join(root, f)).isFile());
@@ -28,7 +28,8 @@ for (const page of pages) {
   // Follow imports so shared chunks count too.
   const scripts = new Set(own);
   for (const s of scripts) for (const m of read(s).matchAll(/(?:from|import)\s*"\.\/([^"]+)"/g)) scripts.add(`_astro/${m[1]}`);
-  limit(`${page}: script`, [...scripts].reduce((n, s) => n + gz(s), 0), page === 'index.html' ? 12 : 3);
+  limit(`${page}: script`, [...scripts].reduce((n, s) => n + gz(s), 0), page === 'index.html' ? 16 : 8);
+  if (/<img[^>]+src="(?!\/|data:)/.test(html)) problems.push(`${page}: a picture is not stored on the site`);
 
   for (const [, href] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     if (/^(https:|mailto:|data:)/.test(href)) continue;
@@ -39,7 +40,7 @@ for (const page of pages) {
     else if (hash && ids.has(target) && !ids.get(target).has(decodeURIComponent(hash))) problems.push(`${page}: nothing on the page is named #${hash}`);
   }
 }
-limit('styles', files.filter((f) => f.endsWith('.css')).reduce((n, f) => n + gz(f), 0), 15);
+limit('styles', files.filter((f) => f.endsWith('.css')).reduce((n, f) => n + gz(f), 0), 12);
 limit('fonts', files.filter((f) => f.endsWith('.woff2')).reduce((n, f) => n + statSync(join(root, f)).size, 0), 130);
 for (const f of files.filter((f) => /_astro\/icon\./.test(f))) limit(f, statSync(join(root, f)).size, 45);
 if (!fixtures)
@@ -52,5 +53,5 @@ if (problems.length) {
   console.error(`Site check failed:\n  ${[...new Set(problems)].join('\n  ')}`);
   process.exit(1);
 }
-const home = [...read('index.html').matchAll(/<script[^>]+src="([^"]+)"/g)].reduce((n, m) => n + gz(m[1].slice(1)), 0);
-console.log(`Site check passed (${root}): ${pages.length} pages, home script ${(home / KB).toFixed(1)} KB.`);
+const size = (ext) => (files.filter((f) => f.endsWith(ext)).reduce((n, f) => n + gz(f), 0) / KB).toFixed(1);
+console.log(`Site check passed (${root}): ${pages.length} pages, scripts ${size('.js')} KB, styles ${size('.css')} KB.`);

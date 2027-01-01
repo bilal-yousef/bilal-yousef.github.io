@@ -1,0 +1,14 @@
+---
+import Cover from './Cover.astro';
+import type { Writeup } from '../lib/entries.ts';
+interface Props { entries: Writeup[]; level?: 'h2' | 'h3' }
+const { entries, level: Title = 'h3' } = Astro.props;
+---
+<div class="cards">
+  {entries.map((entry) => (
+    <a class="card" href={`/writeups/${entry.id}/`}>
+      <Cover entry={entry} />
+      <div><small>{entry.data.platform}{entry.data.kind === 'report' && ', report'}</small><Title>{entry.data.title}</Title><p>{entry.data.summary}</p></div>
+    </a>
+  ))}
+</div>

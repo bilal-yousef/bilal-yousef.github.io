@@ -1,0 +1,12 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { logo } from '../lib/logos.ts';
+import type { Cert } from '../lib/entries.ts';
+interface Props { cert: Cert }
+const c = Astro.props.cert.data;
+const mark = logo(c.issuer);
+---
+{c.picture
+  ? <Image src={c.picture} alt="" height={Math.min(240, c.picture.height)} quality={82} />
+  : <span class="mark-only">{mark ? <Fragment set:html={mark} /> : <Icon name="certificate" size={52} />}</span>}

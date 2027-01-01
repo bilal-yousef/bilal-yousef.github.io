@@ -1,10 +1,42 @@
 ---
 import Base from '../layouts/Base.astro';
-import CertCard from '../components/CertCard.astro';
-import { getCerts } from '../lib/entries.ts';
+import Badge from '../components/Badge.astro';
+import Icon from '../components/Icon.astro';
+import { day, getCerts } from '../lib/entries.ts';
+import { logo } from '../lib/logos.ts';
+import { site } from '../site.config.ts';
 const certs = await getCerts();
 ---
-<Base title="Certificates" description="Certifications and courses held by Bilal Yousef, each with its number and a way to check it.">
-  <header class="page-head"><h1>Certificates</h1><p>Credly opens the badge, the shield opens the issuer's own check. For Fortinet, copy the number and paste it there.</p></header>
-  <div class="page-body"><h2 class="hidden-text">All certificates</h2><div class="certs">{certs.map((cert) => <CertCard cert={cert} full />)}</div></div>
+<Base page="plain" title="Certificates" description="Certifications and courses held by Bilal Yousef, each with its number and a way to check it.">
+  <div class="plain">
+    <h1>Certificates</h1>
+    <div class="proofs">
+      {certs.map((cert) => {
+        const c = cert.data;
+        return (
+          <article class="proof" id={cert.id}>
+            <Badge cert={cert} />
+            <div>
+              <h2>{c.credential}</h2>
+              <p><b>{c.issuer}</b></p>
+              <p>{c.scope}</p>
+              <p>{day(c.issued)}{c.expires && ` to ${day(c.expires)}`}</p>
+              {c.nameOnDocument !== site.name && <p>Issued in the name {c.nameOnDocument}</p>}
+              {c.credentialId && <button type="button" class="code" data-copy={c.credentialId} aria-label={`Copy number ${c.credentialId}`}>{c.credentialId}<Icon name="copy" size={16} /></button>}
+              {(c.credly || c.verify.url) && (
+                <div class="row">
+                  {c.credly && <a class="btn credly" href={c.credly} target="_blank" rel="noopener noreferrer" aria-label={`View ${c.short} on Credly`}><Fragment set:html={logo('credly')} /></a>}
+                  {c.verify.url && <a class="btn" href={c.verify.url} target="_blank" rel="noopener noreferrer" aria-label={`Verify ${c.short}`}><Icon name="shield-check" size={18} />Verify</a>}
+                </div>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+  <script>
+    import { copy } from '../scripts/copy.js';
+    for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) b.onclick = () => copy(b, b.dataset.copy!);
+  </script>
 </Base>

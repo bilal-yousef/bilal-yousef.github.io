@@ -1,0 +1,18 @@
+---
+import { getSealed, seed } from '../lib/entries.ts';
+interface Props { level?: 'h2' | 'h3' }
+const { level: Title = 'h3' } = Astro.props;
+const cases = getSealed();
+---
+{cases.length > 0 && (
+  <Title class="sub">Sealed cases</Title>
+  <ul class="sealed">
+    {cases.map(({ id, platform }) => (
+      <li class="seal">
+        <canvas data-seed={seed(id)} data-sealed aria-hidden="true"></canvas>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="9" width="13" height="8.5" rx="1.5" /><path d="M6.5 9V6a3.5 3.5 0 0 1 7 0v3" /></svg>
+        <div><small>{platform}</small><b aria-hidden="true">{'█'.repeat(10)}</b><p>Sealed until the lab retires</p></div>
+      </li>
+    ))}
+  </ul>
+)}

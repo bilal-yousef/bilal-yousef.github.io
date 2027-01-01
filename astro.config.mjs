@@ -1,23 +1,21 @@
+import { resolve } from 'node:path';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import yara from './src/grammars/yara.json' with { type: 'json' };
-import theme from './src/grammars/theme.json' with { type: 'json' };
-import { codeMeta } from './src/lib/code-meta.mjs';
+import { markdown } from './src/lib/markdown.mjs';
 
-// FIXTURES=1 builds a throwaway copy with fake entries, for testing only.
-const fixtures = process.env.FIXTURES === '1';
+// The tests and the workspace preview build a throwaway copy from their own folder (see src/lib/content-folder.ts).
+const copy = process.env.CONTENT;
+const beside = (name) => resolve(copy, '..', name);
 
 export default defineConfig({
   site: 'https://bilal-yousef.github.io',
   trailingSlash: 'always',
-  outDir: fixtures ? './.fixtures/dist' : './dist',
-  cacheDir: fixtures ? './.fixtures/cache' : './node_modules/.astro',
+  outDir: copy ? beside('dist') : './dist',
+  cacheDir: copy ? beside('cache') : './node_modules/.astro',
   integrations: [sitemap()],
   build: { inlineStylesheets: 'never' },
   devToolbar: { enabled: false },
-  markdown: {
-    shikiConfig: { theme, langs: [yara], transformers: [codeMeta()] },
-  },
+  markdown,
   security: {
     csp: {
       directives: [

@@ -12,6 +12,7 @@ export default defineConfig({
   projects: [
     { name: 'real', use: { baseURL: 'http://localhost:4401' }, testMatch: ['site.spec.ts'] },
     { name: 'full', use: { baseURL: 'http://localhost:4402' }, testMatch: ['site.spec.ts', 'entries.spec.ts'] },
+    { name: 'workspace', testMatch: ['workspace.spec.ts'] },
   ],
   webServer: [
     { ...site(4401), env: { ROOT: 'dist' } },

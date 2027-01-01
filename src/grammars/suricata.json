@@ -1,0 +1,16 @@
+{
+  "name": "suricata",
+  "displayName": "Suricata rule",
+  "scopeName": "source.suricata",
+  "aliases": ["snort"],
+  "patterns": [
+    { "name": "comment.line.number-sign.suricata", "match": "^\\s*#.*$" },
+    { "name": "string.quoted.double.suricata", "begin": "\"", "end": "\"", "patterns": [{ "name": "constant.character.escape.suricata", "match": "\\|[0-9A-Fa-f ]+\\||\\\\." }] },
+    { "match": "^\\s*(alert|drop|pass|reject|rejectsrc|rejectdst|rejectboth|log)\\s+([a-z0-9_-]+)", "captures": { "1": { "name": "keyword.control.suricata" }, "2": { "name": "entity.name.type.suricata" } } },
+    { "name": "variable.other.suricata", "match": "!?\\$[A-Z_0-9]+|\\bany\\b" },
+    { "name": "keyword.operator.direction.suricata", "match": "->|<>" },
+    { "match": "(?<=[;(]|^)\\s*([a-z][a-z0-9_.-]*)\\s*(?=[:;])", "captures": { "1": { "name": "entity.name.function.suricata" } } },
+    { "name": "constant.numeric.suricata", "match": "\\b\\d+(\\.\\d+)*(/\\d+)?\\b" },
+    { "name": "punctuation.suricata", "match": "[;:(),\\[\\]]" }
+  ]
+}

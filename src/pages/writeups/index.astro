@@ -1,14 +1,19 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Empty from '../../components/Empty.astro';
-import Rows from '../../components/Rows.astro';
-import ViewSwitch from '../../components/ViewSwitch.astro';
+import Cards from '../../components/Cards.astro';
+import Sealed from '../../components/Sealed.astro';
 import { getWriteups } from '../../lib/entries.ts';
-const items = await getWriteups();
+const writeups = await getWriteups();
 ---
-<Base title="Writeups" description="Lab investigations and detection notes, newest first.">
-  <header class="page-head"><div class="head" style="padding:0"><div><h1>Writeups</h1><p>Lab investigations and detection notes, newest first.</p></div>{items.length > 0 && <ViewSwitch />}</div></header>
-  <div class="page-body">
-    {items.length > 0 ? <Rows items={items} level="h2" /> : <Empty title="No writeups yet">The labs I have worked on are still active. Their writeups go up here once they retire.</Empty>}
+<Base page="plain" title="Writeups" description="Writeups and reports by Bilal Yousef: incident response, digital forensics and detection engineering.">
+  <div class="plain">
+    <h1>Writeups</h1>
+    {writeups.length > 0 && <Cards entries={writeups} level="h2" />}
+    <Sealed level="h2" />
   </div>
+  <script>
+    import { prints } from '../../scripts/ridges.js';
+    prints();
+    addEventListener('resize', prints);
+  </script>
 </Base>

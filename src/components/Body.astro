@@ -1,0 +1,5 @@
+---
+import { story } from '../lib/markdown.mjs';
+const { body } = story(await Astro.slots.render('default'));
+---
+<Fragment set:html={body} />

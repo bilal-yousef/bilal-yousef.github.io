@@ -45,6 +45,14 @@ export function findInExif(exif) {
   }
 }
 
+/** What a file would give away. Returns nothing when it is safe to publish. */
+export async function findInFile(name, bytes, sharp) {
+  const ext = extname(name).toLowerCase();
+  if (ext === '.pdf') return findInPdf(bytes);
+  if (/^\.(png|jpe?g|webp|avif|tiff?)$/.test(ext)) return findInExif((await sharp(bytes).metadata()).exif);
+  return /^\.(woff2|ico|gif)$/.test(ext) ? [] : findInText(bytes.toString('utf8'));
+}
+
 export async function findInPdf(bytes) {
   const { inflateSync } = await import('node:zlib');
   const raw = bytes.toString('latin1');
@@ -56,10 +64,11 @@ export async function findInPdf(bytes) {
       text += inflateSync(bytes.subarray(from, to)).toString('latin1');
     } catch {}
   }
-  const found = [];
-  if (/\/Author\s*(\((?!\))|<(?!>))/.test(text) || /<dc:creator>[\s\S]*?<rdf:li[^>]*>[^<]+/.test(text))
-    found.push('PDF names an author in its hidden properties');
-  return found;
+  // The CV may carry the name that is on the site anyway.
+  const own = text.replace(/\/Author\s*\(Bilal Yousef\)/g, '').replace(/(<dc:creator>[\s\S]*?<rdf:li[^>]*>)Bilal Yousef</g, '');
+  return /\/Author\s*(\((?!\))|<(?!>))/.test(own) || /<dc:creator>[\s\S]*?<rdf:li[^>]*>[^<]+/.test(own)
+    ? ['PDF names an author in its hidden properties']
+    : [];
 }
 
 async function main() {
@@ -70,13 +79,7 @@ async function main() {
   const problems = [];
   await Promise.all(
     files.map(async (file) => {
-      const ext = extname(file).toLowerCase();
-      const bytes = readFileSync(join(process.cwd(), file));
-      let found;
-      if (ext === '.pdf') found = await findInPdf(bytes);
-      else if (/^\.(png|jpe?g|webp|avif|tiff?)$/.test(ext)) found = findInExif((await sharp(bytes).metadata()).exif);
-      else if (/^\.(woff2|ico|gif)$/.test(ext)) found = [];
-      else found = findInText(bytes.toString('utf8'));
+      const found = await findInFile(file, readFileSync(join(process.cwd(), file)), sharp);
       problems.push(...found.map((f) => `${file}: ${f}`));
     }),
   );
