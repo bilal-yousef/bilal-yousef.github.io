@@ -22,9 +22,9 @@
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
-    "astro": "^7.5.3",
+    "astro": "^7.5.5",
     "sharp": "^0.35.6",
-    "shiki": "^4.8.2"
+    "shiki": "^4.8.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -42,7 +42,7 @@
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "codemirror": "^6.0.2",
-    "rolldown": "^1.5.1",
-    "typescript": "^6.0.3"
+    "rolldown": "^1.6.0",
+    "typescript": "^7.1.2"
   }
 }
